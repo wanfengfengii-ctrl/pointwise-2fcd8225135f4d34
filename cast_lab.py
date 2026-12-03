@@ -47,10 +47,11 @@ def serve(host, port, db):
 
 
 class Process:
-    def __init__(self, database, side, site_url=""):
+    def __init__(self, database, side, site_url="", policy=None):
         self.database = database
         self.side = side
         self.site_url = site_url
+        self.policy = policy
         self.child = None
         self.url = None
 
@@ -65,6 +66,8 @@ class Process:
         if self.child is not None:
             raise RuntimeError("service already started")
         env = dict(os.environ, CAST_SIDE=self.side, CAST_SITE_URL=self.site_url)
+        if self.policy is not None:
+            env['CAST_POLICY'] = self.policy
         child = subprocess.Popen(
             [sys.executable, "-B", str(ROOT / "cast_lab.py"), "serve",
              "--db", str(self.database), "--port", "0"],

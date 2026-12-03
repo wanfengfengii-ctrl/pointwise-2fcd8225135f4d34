@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sqlite3
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,8 +24,14 @@ from review.coverage import get_round_coverage
 from review.receipts import ensure_receipt_schema, get_receipt, submit_review
 from review.selection import parse_selection
 
+from casting import api as casting_api
+from casting import office as casting_office
+from casting import site as casting_site
+from casting.link import link_for
+from casting.result import Pending
 
-def initialize_database(path):
+
+def initialize_database(path, side='office'):
     with closing(connect_database(path)) as db, transaction(db):
         ensure_catalog_schema(db)
         ensure_revision_schema(db)
@@ -34,6 +41,8 @@ def initialize_database(path):
         ensure_receipt_schema(db)
         ensure_book_schema(db)
         initialize_roles(db)
+        casting_office.initialize(db)
+        casting_site.initialize(db)
 
 
 def _post(db, path, request):
@@ -61,7 +70,11 @@ def _post(db, path, request):
             fields(request, ('round',))
             return close_round(db, identifier(request['round']))
         case _:
-            raise Problem(404, 'unknown_route', 'route was not found')
+            return casting_api.post(db, path, request, _link(db))
+
+
+def _link(db):
+    return link_for(db, os.environ.get('CAST_SITE_URL', ''))
 
 
 def _url_number(value):
@@ -89,7 +102,7 @@ def _get(db, path):
         case ['books', book]:
             return retrieve_book(db, _url_number(book))
         case _:
-            raise Problem(404, 'unknown_route', 'route was not found')
+            return casting_api.get(db, path)
 
 
 def _json_object(pairs):
@@ -143,7 +156,10 @@ class _RequestHandler(BaseHTTPRequestHandler):
         except sqlite3.Error:
             self._respond(500, {'error': 'storage_error', 'message': 'storage operation failed'})
         else:
-            self._respond(200, document)
+            if isinstance(document, Pending):
+                self._respond(202, document.document)
+            else:
+                self._respond(200, document)
 
     def do_POST(self):
         self._dispatch(post=True)
@@ -153,7 +169,10 @@ class _RequestHandler(BaseHTTPRequestHandler):
 
 
 def create_server(path, *, port=8765):
-    initialize_database(path)
+    side = os.environ.get('CAST_SIDE', 'office')
+    if side not in ('office', 'site'):
+        raise ValueError('CAST_SIDE must be office or site')
+    initialize_database(path, side)
     server = ThreadingHTTPServer(('127.0.0.1', port), _RequestHandler)
     server.database = path
     return server

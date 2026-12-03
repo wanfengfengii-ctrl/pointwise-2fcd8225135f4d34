@@ -47,7 +47,21 @@ python3 -B -m tests.test_workday --demo
 | `GET /receipts/{request_id}` | 领取该号首次裁决的完整回报。 |
 | `GET /coverage/{round}` | 返回现行版与 `pending_lines`、`pending_handoffs`、`effective_requests`。台词缺项含 `scene`、`position`、`role`。过渡缺项含 `scene`、`positions`、`roles`。 |
 | `POST /close` | `{round}`。待核时返回 `{status: "pending", coverage}`。核齐时写入冻结册并返回 `{status: "closed", book, revision}`。一次核齐结场请求签发一册。 |
-| `GET /books/{book}` | 复领整册对象，包含 `book`、`round`、`edition`、`pages`、`reviews`。每条有效回报含原 `receipt` 和封册版的 `current`。 |
+| `GET /books/{book}` | 复领整册对象，包含 `book`、`round`、`edition`、`pages`、`reviews`。每条有效回报含原 `receipt` 和封册版的 `current`。有临场替角单时另含 `cast`。 |
+
+### 临场替角接口
+
+后台与现场各用独立 SQLite 库，`CAST_SIDE` 为 `office` 或 `site`。后台以 `CAST_SITE_URL` 指向现场，替角申请经 HTTP 发往现场装妥。字段与状态见 CAST.md。
+
+| 端及方法与路径 | 参数及结果 |
+| --- | --- |
+| 后台 `POST /casts` | `{request_id, round, page, positions, cue_actor, original_actor, standby_actor}`。登记一单并装妥后返回 `{cast, policy, source}`。 |
+| 后台 `POST /casts/{cast}/replace` | `{request_id}`。把接词人换成候补，成功返回 `{cast, actor}`。 |
+| 后台 `POST /casts/{cast}/reconcile` | `{request_id, cue_id, reply_id}`。核回本单原执，成功返回 `{cast, cue, reply}`。 |
+| 后台 `GET /casts/{cast}` | `{cast, policy, source, installed, replacement, cue, reply}`。 |
+| 现场 `POST /site-casts/{cast}/cue` | `{request_id, actor}`，记一次实说并返回 `cue` 原执对象。 |
+| 现场 `POST /site-casts/{cast}/reply` | `{request_id, actor, cue_id}`，记一次实接并返回 `reply` 原执对象。 |
+| 现场 `GET /site-casts/{cast}` | `{cast, policy, source, paused, replaced, cue, reply}`。 |
 
 ### 编排动作
 

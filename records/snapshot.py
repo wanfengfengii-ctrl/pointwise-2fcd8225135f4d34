@@ -13,10 +13,14 @@ class RehearsalBook:
     edition: dict
     pages: tuple[dict, ...]
     reviews: tuple[dict, ...]
+    cast: dict | None = None
 
     def document(self):
-        return {'round': self.round_id, 'edition': self.edition,
-                'pages': list(self.pages), 'reviews': list(self.reviews)}
+        document = {'round': self.round_id, 'edition': self.edition,
+                    'pages': list(self.pages), 'reviews': list(self.reviews)}
+        if self.cast is not None:
+            document['cast'] = self.cast
+        return document
 
 
 def ensure_book_schema(db):
@@ -34,7 +38,14 @@ def build_book_snapshot(db, readiness: CloseReadiness):
     pages = tuple(page.document() for page in list_round_pages(db, round_id))
     reviews = tuple({'receipt': receipt.document(), 'current': assessment.location_document()}
                     for receipt, assessment in coverage.evidence.effective)
-    return RehearsalBook(round_id, revision.script, revision.revision, revision.document(), pages, reviews)
+    cast = None
+    if coverage.caster is not None:
+        ticket = coverage.caster.ticket
+        cast = {'cast': ticket.cast, 'policy': ticket.policy,
+                'source': ticket.source.document(),
+                'cue': coverage.caster.cue, 'reply': coverage.caster.reply}
+    return RehearsalBook(round_id, revision.script, revision.revision, revision.document(),
+                         pages, reviews, cast)
 
 
 def save_book_snapshot(db, book):

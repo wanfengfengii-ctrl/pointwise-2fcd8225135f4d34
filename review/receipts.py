@@ -48,6 +48,17 @@ def _find_receipt(db, request_id):
     return None if row is None else _restore_receipt(row[0])
 
 
+def _cast_target(db, round_id, script):
+    """A cast round judges ordinary reviews against the fixed registered edition."""
+    from casting.store import find_ticket_by_round
+    from edition.revisions import get_revision
+
+    ticket = find_ticket_by_round(db, round_id)
+    if ticket is None or ticket.source.script != script:
+        return None
+    return get_revision(db, ticket.source.script, ticket.source.revision)
+
+
 def submit_review(db, request_id, page, positions):
     with transaction(db):
         previous = _find_receipt(db, request_id)
@@ -56,10 +67,16 @@ def submit_review(db, request_id, page, positions):
                 raise Problem(409, 'review_conflict', 'request number already has a different selection')
             return previous
         source = resolve_page_selection(db, page, positions)
-        current = get_current_revision(db, source.script)
+        target = _cast_target(db, source.round_id, source.script)
+        if target is None:
+            current = get_current_revision(db, source.script)
+            target_revision = current.revision
+        else:
+            current = target
+            target_revision = target.revision
         assessment = assess_selection(db, source, current)
         location = assessment.location_document()
-        receipt = ReviewReceipt(request_id, source, current.revision, assessment.applicable,
+        receipt = ReviewReceipt(request_id, source, target_revision, assessment.applicable,
                                 location['scene'] if location else None,
                                 tuple(location['positions']) if location else ())
         db.execute('''INSERT INTO review_receipt(request_id, round_id, page, payload)
