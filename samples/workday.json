@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {"id":"import","method":"POST","path":"/import","body":{"script":"evening","scenes":[{"scene":"I","lines":[{"role":"甲","text":"进门"},{"role":"乙","text":"停步"}]},{"scene":"II","lines":[]}]}},
+    {"id":"publish_first","method":"POST","path":"/publish","body":{"script":"evening","base":null,"actions":[]}},
+    {"id":"old_page","method":"POST","path":"/issue","body":{"round":"table","script":"evening","revision":1,"scene":"I"}},
+    {"id":"publish_edit","method":"POST","path":"/publish","body":{"script":"evening","base":1,"actions":[{"op":"move","scene":"I","start":1,"count":2,"target":"II","at":1},{"op":"copy","scene":"II","start":1,"count":2,"target":"I","at":1}]}},
+    {"id":"moved_review","method":"POST","path":"/review","body":{"request_id":"q1","page":1,"positions":[1,2]}},
+    {"id":"moved_pending","method":"GET","path":"/coverage/table"},
+    {"id":"new_page","method":"POST","path":"/issue","body":{"round":"table","script":"evening","revision":2,"scene":"I"}},
+    {"id":"first_single","method":"POST","path":"/review","body":{"request_id":"q2","page":2,"positions":[1]}},
+    {"id":"second_single","method":"POST","path":"/review","body":{"request_id":"q3","page":2,"positions":[2]}},
+    {"id":"pending_close","method":"POST","path":"/close","body":{"round":"table"}},
+    {"id":"new_streak","method":"POST","path":"/review","body":{"request_id":"q4","page":2,"positions":[1,2]}},
+    {"id":"sealed","method":"POST","path":"/close","body":{"round":"table"}},
+    {"id":"later_publish","method":"POST","path":"/publish","body":{"script":"evening","base":2,"actions":[{"op":"insert","scene":"I","at":2,"role":"丙","text":"灯亮"}]}},
+    {"id":"later_page","method":"POST","path":"/issue","body":{"round":"later","script":"evening","revision":3,"scene":"I"}},
+    {"id":"later_review","method":"POST","path":"/review","body":{"request_id":"q5","page":3,"positions":[2]}},
+    {"id":"restart"},
+    {"id":"book","method":"GET","path":"/books/1"},
+    {"id":"recovered_page","method":"GET","path":"/pages/1"},
+    {"id":"recovered_receipt","method":"GET","path":"/receipts/q1"},
+    {"id":"replayed_review","method":"POST","path":"/review","body":{"request_id":"q1","page":1,"positions":[1,2]}}
+  ]
+}

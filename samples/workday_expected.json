@@ -1,0 +1,21 @@
+{
+  "import":{"script":"evening","scenes":["I","II"]},
+  "publish_first":{"script":"evening","revision":1},
+  "old_page":{"page":1,"revision":1,"scene":"I","lines":[{"position":1,"role":"甲","text":"进门"},{"position":2,"role":"乙","text":"停步"}]},
+  "publish_edit":{"script":"evening","revision":2},
+  "moved_review":{"request_id":"q1","revision":2,"applicable":true,"source":{"page":1,"round":"table","script":"evening","revision":1,"scene":"I","positions":[1,2]},"current":{"scene":"II","positions":[1,2]}},
+  "moved_pending":{"round":"table","script":"evening","revision":2,"pending_lines":[{"scene":"I","position":1,"role":"甲"},{"scene":"I","position":2,"role":"乙"}],"pending_handoffs":[{"scene":"I","positions":[1,2],"roles":["甲","乙"]}],"effective_requests":["q1"]},
+  "new_page":{"page":2,"revision":2,"scene":"I","lines":[{"position":1,"role":"甲","text":"进门"},{"position":2,"role":"乙","text":"停步"}]},
+  "first_single":{"request_id":"q2","applicable":true,"current":{"scene":"I","positions":[1]}},
+  "second_single":{"request_id":"q3","applicable":true,"current":{"scene":"I","positions":[2]}},
+  "pending_close":{"status":"pending","coverage":{"round":"table","script":"evening","revision":2,"pending_lines":[],"pending_handoffs":[{"scene":"I","positions":[1,2],"roles":["甲","乙"]}],"effective_requests":["q1","q2","q3"]}},
+  "new_streak":{"request_id":"q4","applicable":true,"current":{"scene":"I","positions":[1,2]}},
+  "sealed":{"status":"closed","book":1,"revision":2},
+  "later_publish":{"script":"evening","revision":3},
+  "later_page":{"page":3,"round":"later","revision":3,"scene":"I","lines":[{"position":1,"role":"甲","text":"进门"},{"position":2,"role":"丙","text":"灯亮"},{"position":3,"role":"乙","text":"停步"}]},
+  "later_review":{"request_id":"q5","applicable":true,"current":{"scene":"I","positions":[2]}},
+  "book":{"book":1,"round":"table","edition":{"script":"evening","revision":2,"scenes":[{"scene":"I","lines":[{"position":1,"role":"甲","text":"进门"},{"position":2,"role":"乙","text":"停步"}]},{"scene":"II","lines":[{"position":1,"role":"甲","text":"进门"},{"position":2,"role":"乙","text":"停步"}]}]}},
+  "recovered_page":{"page":1,"revision":1,"scene":"I"},
+  "recovered_receipt":{"request_id":"q1","revision":2,"applicable":true,"current":{"scene":"II","positions":[1,2]}},
+  "replayed_review":{"request_id":"q1","revision":2,"applicable":true,"current":{"scene":"II","positions":[1,2]}}
+}

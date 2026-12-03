@@ -1,0 +1,17 @@
+{
+  "import": {
+    "script": "cast-night",
+    "scenes": [
+      {"scene": "I", "lines": [{"role": "甲", "text": "进门"}, {"role": "乙", "text": "停步"}]}
+    ]
+  },
+  "issue": {"round": "evening", "script": "cast-night", "revision": 1, "scene": "I"},
+  "cast": {
+    "request_id": "cast-opening",
+    "round": "evening",
+    "positions": [1, 2],
+    "cue_actor": "actor-a",
+    "original_actor": "actor-b",
+    "standby_actor": "actor-c"
+  }
+}
